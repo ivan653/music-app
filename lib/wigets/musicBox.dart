@@ -4,50 +4,48 @@ import 'package:music_player/wigets/player_controller.dart';
 import 'package:provider/provider.dart';
 
 class MusicBox extends StatelessWidget {
-  final Track track; // data comes in through the constructor
+  final Track track;
 
   const MusicBox({super.key, required this.track});
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<PlayerController>();
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.stretch, // (1) forces Row to full width
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment
-                .spaceBetween, // (2) pushes children to opposite ends
+    return Row(
+      children: [
+        const Icon(Icons.music_note, size: 36),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                // group the icon+text so they stay together on the left
-                children: [
-                  Icon(Icons.music_note, size: 48),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(track.title, style: TextStyle(fontSize: 26)),
-                      Text(
-                        '${track.duration} sec',
-                        style: TextStyle(fontSize: 14),
-                      ),
-                    ],
-                  ),
-                ],
+              Text(
+                track.title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
               ),
-              ElevatedButton(
-                onPressed: () {
-                  controller.playTrack(track);
-                },
-                child: const Icon(Icons.play_arrow),
+              Text(
+                track.artist != null && track.artist!.isNotEmpty
+                    ? '${track.artist} • ${track.duration} sec'
+                    : '${track.duration} sec',
+                style: const TextStyle(fontSize: 13),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
               ),
             ],
           ),
-        ],
-      ),
+        ),
+        IconButton(
+          icon: Icon(controller.isPlaying ? Icons.pause : Icons.play_arrow),
+          iconSize: 32,
+          onPressed: () => controller.togglePlayPause(),
+        ),
+      ],
     );
   }
 }
